@@ -23,10 +23,9 @@ jobs:
       - name: Instalar, Generar Prisma y Construir Next.js
         run: |
           cd frontend
-          npm install
-          npx prisma generate
+          npm ci
           npm run build
-          npm prune --production
+          npm prune --omit=dev
 
       - name: Comprimir la App en un ZIP (Protege los permisos y symlinks)
         run: |

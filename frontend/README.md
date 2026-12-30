@@ -30,6 +30,21 @@ Copy `.env.example` to `.env` and fill in the values below. **Never commit `.env
 2. Click **"Get API Key"** → **"Create API key"**.
 3. Copy it → `GEMINI_API_KEY`.
 
+## Deploying to Azure App Service (Linux)
+
+The GitHub Actions workflow builds `frontend/` and deploys its ZIP to the App Service. The ZIP contains `.next`, production `node_modules`, and `package.json`; it runs the regular Next.js server, not standalone output.
+
+1. Set the App Service runtime stack to Node.js 20 and its Startup Command to `npm start`. The `start` script binds Next.js to `0.0.0.0`; Next.js reads the platform-provided `PORT`.
+2. Add these Application settings in Azure (do not commit their values):
+   - `DATABASE_URL`: Neon PostgreSQL URL, preferably the pooled endpoint, with `sslmode=require&channel_binding=require`.
+   - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: Google OAuth credentials.
+   - `NEXTAUTH_SECRET`: output of `openssl rand -base64 32`.
+   - `NEXTAUTH_URL`: `https://inversiones-thomas-app-gaf7hgbraqgxc3f9.westus3-01.azurewebsites.net`.
+   - `GEMINI_API_KEY`: optional for startup; without it, the chat endpoint returns its configured fallback response.
+3. In Google OAuth, authorize `https://inversiones-thomas-app-gaf7hgbraqgxc3f9.westus3-01.azurewebsites.net/api/auth/callback/google`.
+
+There are currently no Prisma migration files in `prisma/migrations`. The App Service start command intentionally does not change the database schema. Create and review Prisma migrations, then run `prisma migrate deploy` as a controlled deployment step before enabling it in the production workflow.
+
 ## Getting Started
 
 First, run the development server:
